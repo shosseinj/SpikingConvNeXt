@@ -60,13 +60,7 @@ class TTFSWrapper(object):
         img = img.to(dtype=_torch.float32)
         img_clamped = img.clamp(0.0, 1.0)
 
-        # Map intensity to spike times: t = t_min + (1 - I) * (t_max - t_min)
-        span = self.t_max - self.t_min
-        spike_times = self.t_min + (1.0 - img_clamped) * span
-
-        if self.return_original:
-            return spike_times, img_clamped, label
-        return spike_times, label
+        return img_clamped, label
 
 
 def build_dataset(is_train, args):
@@ -92,12 +86,32 @@ def build_dataset(is_train, args):
         dataset = datasets.ImageFolder(root, transform=transform)
         nb_classes = 1000
     elif args.data_set == "CIFAR":
-        # root = args.data_path if is_train else args.eval_data_path
-        # dataset = datasets.ImageFolder(root, transform=transform)
-        # nb_classes = args.nb_classes
+
+        IMAGE_SIZE = 32
+        train_path = os.path.join(args.data_path, 'train')
+        test_path = os.path.join(args.data_path, 'test')
+        train_transform = transforms.Compose([
+            transforms.Resize((IMAGE_SIZE, IMAGE_SIZE)),
+            transforms.RandomHorizontalFlip(),
+            # transforms.RandomCrop(IMAGE_SIZE, padding=4),
+            transforms.ColorJitter(brightness=0.2, contrast=0.2, saturation=0.2),
+            transforms.ToTensor(),
+            # transforms.Normalize(mean=[0.485, 0.456, 0.406], std=[0.229, 0.224, 0.225])
+        ])
+
+        test_transform = transforms.Compose([
+            transforms.Resize((IMAGE_SIZE, IMAGE_SIZE)),
+            transforms.ToTensor(),
+            # transforms.Normalize(mean=[0.485, 0.456, 0.406], std=[0.229, 0.224, 0.225])
+        ])
+
+        if is_train:
+            dataset = datasets.ImageFolder(root=train_path, transform=train_transform)
+        else:
+            dataset = datasets.ImageFolder(root=test_path, transform=test_transform)
 
 
-        dataset = datasets.CIFAR10(args.data_path, train=is_train, transform=transform, download=True)
+        # dataset = datasets.CIFAR10(args.data_path, train=is_train, transform=transform, download=True)
         # dataset = datasets.CIFAR10(args.data_path, train=is_train, transform=transform, download=True)
         nb_classes = 10
 
@@ -108,7 +122,7 @@ def build_dataset(is_train, args):
     print("Number of the class = %d" % nb_classes)
 
     # Optionally wrap dataset to perform TTFS encoding (time-to-first-spike)
-    if getattr(args, 'ttfs_convert', False):
+    if getattr(args, 'ttfs_convert', True):
         # Use dataset-specific mean/std for reversing normalization before TTFS encoding
         # if getattr(args, 'data_set', None) == 'CIFAR':
         #     # CIFAR mean/std (common convention for CIFAR-10/100)
@@ -128,7 +142,7 @@ def build_dataset(is_train, args):
 
 def build_transform(is_train, args):
     resize_im = args.input_size > 32
-    imagenet_default_mean_and_std = args.imagenet_default_mean_and_std
+
     # Use dataset-specific mean/std for CIFAR-10/100 if requested
  
     if is_train:
@@ -137,11 +151,11 @@ def build_transform(is_train, args):
             input_size=args.input_size,
             is_training=True,
             # color_jitter=args.color_jitter,
-            auto_augment=args.aa,
-            interpolation=args.train_interpolation,
-            re_prob=args.reprob,
-            re_mode=args.remode,
-            re_count=args.recount,
+            # auto_augment=args.aa,
+            # interpolation=args.train_interpolation,
+            # re_prob=args.reprob,
+            # re_mode=args.remode,
+            # re_count=args.recount,
      
         )
         if not resize_im:
@@ -166,15 +180,15 @@ def build_transform(is_train, args):
                             interpolation=transforms.InterpolationMode.BICUBIC), 
         )
             print(f"Warping {args.input_size} size input images...")
-        else:
-            if args.crop_pct is None:
-                args.crop_pct = 224 / 256
-            size = int(args.input_size / args.crop_pct)
-            t.append(
-                # to maintain same ratio w.r.t. 224 images
-                transforms.Resize(size, interpolation=transforms.InterpolationMode.BICUBIC),  
-            )
-            t.append(transforms.CenterCrop(args.input_size))
+        # else:
+        #     # if args.crop_pct is None:
+        #         # args.crop_pct = 224 / 256
+        #     size = int(args.input_size / args.crop_pct)
+        #     t.append(
+        #         # to maintain same ratio w.r.t. 224 images
+        #         transforms.Resize(size, interpolation=transforms.InterpolationMode.BICUBIC),  
+        #     )
+        #     t.append(transforms.CenterCrop(args.input_size))
 
     t.append(transforms.ToTensor())
     # t.append(transforms.Normalize(mean, std))

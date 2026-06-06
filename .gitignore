@@ -1,2 +1,8 @@
 *.pth
 *.pyc
+
+*.jpg
+dataset/*
+*.png
+*/tensorboard/*
+log.txt

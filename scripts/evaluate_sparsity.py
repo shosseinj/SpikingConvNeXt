@@ -279,7 +279,7 @@ def main():
     )
 
     print(f"Instantiating spiking ConvNeXt model with {nb_classes} classes...")
-    from models.convnext import ConvNeXtSpiking
+    from models.convnext1 import ConvNeXtSpiking
     model = ConvNeXtSpiking(in_chans=3, num_classes=args.nb_classes,
                             drop_path_rate=args.drop_path,
                             layer_scale_init_value=args.layer_scale_init_value,

@@ -1,0 +1,112 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Python: FastAPI",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "uvicorn",
+      "python": "C:/Users/jafari.h/Desktop/ai_project/.venv/Scripts/python.exe",
+      "args": ["backend.app.main:app", "--reload", "--host", "0.0.0.0", "--port", "9000"],
+      "jinja": true,
+      "justMyCode": true,
+      "console": "integratedTerminal",
+      "env": {
+        "PYTHONPATH": "${workspaceFolder}"
+      }
+    },
+    {
+      "name": "SNN Finetune",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/main_32_32.py",
+      "console": "integratedTerminal",
+      "justMyCode": true,
+      "cwd": "${workspaceFolder}",
+      "python": "C:/Users/jafari.h/Desktop/ai_project/.venv/Scripts/python.exe",
+      "env": {
+        "PYTHONPATH": "${workspaceFolder}"
+      },
+      "args": [
+        "--spiking",
+        "True",
+        "--pretrained_ann",
+        "./ann_matched_results/ann_best.pth",
+        "--lr",
+        "5e-5",
+        "--min_lr",
+        "1e-6",
+        "--warmup_epochs",
+        "5",
+        "--epochs",
+        "100",
+        "--batch_size",
+        "2024",
+        "--use_amp",
+        "False",
+        "--clip_grad",
+        "1.0",
+        "--lambda_sparsity",
+        "0.0",
+        "--output_dir",
+        "./snn_finetune"
+      ]
+    },
+    {
+      "name": "ANN Train",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/train_ann.py",
+      "console": "integratedTerminal",
+      "justMyCode": true,
+      "cwd": "${workspaceFolder}",
+      "python": "C:/Users/jafari.h/Desktop/ai_project/.venv/Scripts/python.exe",
+      "env": {
+        "PYTHONPATH": "${workspaceFolder}"
+      },
+      "args": [
+        "--batch_size",
+        "1024",
+        "--epochs",
+        "200",
+        "--lr",
+        "5e-4",
+        "--weight_decay",
+        "5e-5",
+        "--mixup",
+        "0.8",
+        "--cutmix",
+        "1.0",
+        "--smoothing",
+        "0.1",
+        "--output_dir",
+        "./ann_matched_results",
+        "--dims",
+        "64",
+        "128",
+        "256",
+        "512",
+        "--depths",
+        "2",
+        "2",
+        "4",
+        "2",
+        "--drop_path_rate",
+        "0.1"
+      ]
+    },
+    {
+      "name": "hh SNN Train",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/train_ann_large.py",
+      "console": "integratedTerminal",
+      "justMyCode": true,
+      "cwd": "${workspaceFolder}",
+      "python": "C:/Users/jafari.h/Desktop/ai_project/.venv/Scripts/python.exe",
+      "env": {
+        "PYTHONPATH": "${workspaceFolder}"
+      }
+    }
+  ]
+}

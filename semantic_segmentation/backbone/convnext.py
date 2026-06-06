@@ -11,7 +11,8 @@ from functools import partial
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
-from timm.models.layers import trunc_normal_, DropPath
+from timm.layers import *
+# from timm.models.layers import trunc_normal_, DropPath
 
 from mmcv_custom import load_checkpoint
 from mmseg.utils import get_root_logger
