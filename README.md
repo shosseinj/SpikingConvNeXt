@@ -37,3 +37,23 @@ ConvNeXt was introduced by Liu et al. in *A ConvNet for the 2020s*. The original
 https://github.com/facebookresearch/ConvNeXt
 
 This repository should be considered an experimental derivative rather than an original implementation of the ConvNeXt backbone.
+
+
+## Goal
+
+The project examines how a ConvNeXt image classifier behaves after introducing spike-based computation, with particular attention to ANN initialization, temporal penalties, and spike sparsity.
+
+## Installation
+
+The repository does not provide a pinned Python environment. Install PyTorch for the target CUDA or CPU platform together with torchvision, timm, and the scientific Python packages imported by the training scripts:
+
+```bash
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install torch torchvision timm numpy
+python main.py --help
+```
+
+## Working with the Repository
+
+Begin with an ANN checkpoint compatible with the selected model, then use the spiking options exposed by the training script. Always set a separate output directory and record `lambda_delay`, `lambda_sparsity`, the seed, and checkpoint source. `INSTALL.md` and `TRAINING.md` are inherited ConvNeXt references and may not cover the local spiking extensions.
